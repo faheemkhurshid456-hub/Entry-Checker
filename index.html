@@ -2,236 +2,138 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta
-    name="viewport"
-    content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"
-  />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Entry Checker</title>
-  <meta name="theme-color" content="#0ea5e9" />
+
   <style>
-    :root{
-      --bg1:#0ea5e9; /* sky-500 */
-      --bg2:#8b5cf6; /* violet-500 */
-      --bg3:#22c55e; /* green-500 */
-      --card:#0b1220; /* deep slate */
-      --text:#e5e7eb; /* gray-200 */
-      --muted:#9ca3af; /* gray-400 */
-      --ok:#16a34a;   /* green-600 */
-      --bad:#ef4444;  /* red-500 */
-      --ring:rgba(14,165,233,.35);
+    body {
+      margin: 0;
+      background: #1e1e2f;
+      font-family: Arial, sans-serif;
+      color: white;
+      padding: 20px;
     }
 
-    *{box-sizing:border-box}
-    html,body{height:100%}
-    body{
-      margin:0;
-      font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Noto Sans',sans-serif;
-      color:var(--text);
-      background:
-        radial-gradient(1200px 800px at 120% -20%, rgba(34,197,94,.25), transparent),
-        radial-gradient(1000px 600px at -20% 120%, rgba(139,92,246,.25), transparent),
-        linear-gradient(135deg, var(--bg1), var(--bg2));
-      display:flex; align-items:center; justify-content:center;
-      padding:18px;
+    .box {
+      max-width: 400px;
+      margin: auto;
+      background: #2b2b3c;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
     }
 
-    .wrap{
-      width:min(720px, 94vw);
-      background:rgba(11,18,32,.75);
-      border:1px solid rgba(255,255,255,.12);
-      border-radius:18px;
-      padding:18px;
-      box-shadow:0 18px 50px rgba(2,6,23,.35), inset 0 0 0 1px rgba(255,255,255,.06);
-      backdrop-filter: blur(6px);
-      animation: pop .35s ease;
-    }
-    @keyframes pop {from{transform:scale(.98);opacity:.4} to{transform:scale(1);opacity:1}}
-
-    header{display:flex; align-items:center; gap:10px; margin-bottom:8px;}
-    .logo{
-      width:36px;height:36px;border-radius:10px;
-      background:conic-gradient(from 180deg at 50% 50%, var(--bg1), var(--bg2), var(--bg3), var(--bg1));
-      box-shadow:0 6px 22px rgba(14,165,233,.45);
-    }
-    h1{font-size:1.25rem;margin:0}
-    p.sub{margin:.25rem 0 1rem;color:var(--muted);font-size:.95rem}
-
-    .card{
-      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
-      border:1px solid rgba(255,255,255,.12);
-      border-radius:16px; padding:14px;
+    h2 {
+      margin-top: 0;
+      text-align: center;
     }
 
-    label{display:block; color:var(--muted); font-size:.92rem; margin:2px 0 8px;}
-    .row{display:grid; grid-template-columns:1fr auto; gap:10px;}
-
-    input[type="text"]{
-      width:100%; padding:14px 14px; border-radius:12px;
-      border:1px solid rgba(255,255,255,.18);
-      background:rgba(2,6,23,.55); color:var(--text); outline:none; font-size:1rem;
-      transition:border-color .2s, box-shadow .2s, transform .06s ease-in-out;
-    }
-    input[type="text"]:focus{ border-color:#38bdf8; box-shadow:0 0 0 8px var(--ring); }
-
-    .btn{
-      padding:12px 16px; border:0; border-radius:12px;
-      color:white; font-weight:700; cursor:pointer; font-size:1rem;
-      background:linear-gradient(135deg,#38bdf8,#22c55e);
-      box-shadow:0 12px 26px rgba(56,189,248,.25), 0 10px 22px rgba(34,197,94,.2);
-      transition:transform .08s ease, filter .2s ease;
-    }
-    .btn:active{transform:translateY(1px) scale(.995)}
-    .btn.secondary{background:#334155; box-shadow:none;}
-    .btn.danger{background:#ef4444}
-
-    .stack{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
-
-    .log{
-      margin-top:12px; padding:12px;
-      background:rgba(2,6,23,.5);
-      border:1px solid rgba(255,255,255,.12);
-      border-radius:12px;
-      max-height:260px; overflow:auto;
-      font-family:ui-monospace, Menlo, Consolas, monospace; font-size:.95rem;
+    input {
+      width: 100%;
+      padding: 14px;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      background: #3a3a4f;
+      color: white;
+      font-size: 16px;
     }
 
-    .msg{padding:10px 12px; border-radius:10px; margin:8px 0; display:flex; align-items:center; gap:10px;}
-    .ok {background:rgba(34,197,94,.12); border:1px solid rgba(34,197,94,.35);}
-    .bad{background:rgba(239,68,68,.12); border:1px solid rgba(239,68,68,.35);}
-    .info{background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.35);}
-    .bad::before{content:"⛔";} .ok::before{content:"✅";} .info::before{content:"ℹ️";}
-
-    footer{margin-top:12px; color:var(--muted); font-size:.9rem; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap}
-    code{background:rgba(255,255,255,.12); padding:2px 6px; border-radius:6px}
-
-    /* Mobile tweaks */
-    @media (max-width:480px){
-      h1{font-size:1.1rem}
-      .btn{padding:12px 14px}
-      .row{grid-template-columns:1fr}
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      background: #4f46e5;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
     }
+
+    button:active { transform: scale(0.98); }
+
+    .log {
+      margin-top: 18px;
+      background: #202030;
+      padding: 12px;
+      border-radius: 10px;
+      min-height: 60px;
+      font-size: 15px;
+    }
+
+    .msg {
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 8px;
+    }
+
+    .ok  { background: #144d27; }
+    .bad { background: #5c1e1e; }
   </style>
 </head>
 <body>
-  <main class="wrap" role="region" aria-labelledby="title">
-    <header>
-      <div class="logo" aria-hidden="true"></div>
-      <div>
-        <h1 id="title">Entry Checker</h1>
-        <p class="sub">Mobile‑friendly • Smooth UI • Case‑insensitive check</p>
-      </div>
-    </header>
 
-    <!-- First name -->
-    <section class="card">
-      <label for="firstName">Please Enter First Name</label>
-      <div class="row">
-        <input id="firstName" type="text" placeholder="e.g., Faheem" autocomplete="off" />
-        <button id="firstBtn" class="btn">Submit</button>
-      </div>
-      <div id="firstLog" class="log" aria-live="polite"></div>
-    </section>
+  <div class="box">
+    <h2>Entry Check</h2>
 
-    <!-- Loop -->
-    <section id="loopSection" class="card" style="display:none; margin-top:14px;">
-      <label for="nextName">Please Enter Next Name</label>
-      <div class="row">
-        <input id="nextName" type="text" placeholder="Type another name" autocomplete="off" />
-        <button id="nextBtn" class="btn">Check</button>
-      </div>
+    <!-- First Name -->
+    <label>First Name</label>
+    <input id="firstName" type="text" placeholder="Enter name..." />
+    <button onclick="submitFirst()">Submit</button>
 
-      <div class="stack">
-        <button id="resetBtn" class="btn secondary">Reset</button>
-        <button id="stopBtn" class="btn danger">Stop</button>
-      </div>
+    <div id="firstLog" class="log"></div>
 
-      <div id="loopLog" class="log" aria-live="polite"></div>
-    </section>
+    <!-- Loop Section -->
+    <div id="loopBox" style="display:none; margin-top:25px;">
+      <label>Next Name</label>
+      <input id="nextName" type="text" placeholder="Enter next name..." />
+      <button onclick="submitNext()">Check</button>
 
-    <footer>
-      <span>Blocked name: <code id="blockedName">Adham</code></span>
-      <span>Tip: Press <b>Enter</b> to submit</span>
-    </footer>
-  </main>
+      <div id="loopLog" class="log"></div>
+    </div>
+  </div>
 
   <script>
-    (function(){
-      const blocked = 'Adham'; // case-insensitive compare
-      const $ = (id)=>document.getElementById(id);
+    const blocked = "Adham";
 
-      const firstInput=$('firstName'), firstBtn=$('firstBtn'), firstLog=$('firstLog');
-      const loopSec=$('loopSection'), nextInput=$('nextName'), nextBtn=$('nextBtn'), loopLog=$('loopLog');
-      const resetBtn=$('resetBtn'), stopBtn=$('stopBtn'), blockedNameEl=$('blockedName');
+    function msg(box, text, type) {
+      box.innerHTML += `<div class='msg ${type}'>${text}</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
 
-      blockedNameEl.textContent = blocked;
+    function submitFirst() {
+      const name = document.getElementById("firstName").value.trim();
+      const out = document.getElementById("firstLog");
 
-      const sanitize = (s)=> (s || '').trim();
+      out.innerHTML = "";
+      msg(out, "Hii " + name + "!! Welcome", "ok");
+      msg(out, "Entry Approved", "ok");
 
-      function msg(container, text, type){
-        const div=document.createElement('div');
-        div.className='msg '+type;
-        div.textContent=text;
-        container.appendChild(div);
-        container.scrollTop = container.scrollHeight;
+      document.getElementById("loopBox").style.display = "block";
+    }
+
+    function submitNext() {
+      const name = document.getElementById("nextName").value.trim();
+      const out = document.getElementById("loopLog");
+
+      if (name.toLowerCase() === blocked.toLowerCase()) {
+        msg(out, name + " is chour.", "bad");
+        msg(out, "Entry Denied", "bad");
+
+        // stop like break
+        document.getElementById("nextName").disabled = true;
+        return;
       }
 
-      function welcome(container, name){
-        msg(container, `Hii ${name}!! Welcome`, 'ok');
-        msg(container, 'Entry Approved', 'ok');
-      }
+      msg(out, "Hii " + name + "!! Welcome", "ok");
+      msg(out, "Entry Approved", "ok");
 
-      function denied(container, name){
-        // Respectful alternative; same logic/meaning
-        msg(container, `${name} is chour.`, 'bad');
-        msg(container, 'Entry Denied', 'bad');
-      }
-
-      function handleFirst(){
-        const name = sanitize(firstInput.value);
-        if(!name){ msg(firstLog, 'Please enter a name first.', 'info'); firstInput.focus(); return; }
-        // Java ke first print jaisa: hamesha welcome + approved
-        welcome(firstLog, name);
-        loopSec.style.display='block';
-        nextInput.focus();
-      }
-
-      function handleNext(){
-        const name = sanitize(nextInput.value);
-        if(!name){ msg(loopLog, 'Please enter a name.', 'info'); nextInput.focus(); return; }
-
-        if(name.toLowerCase()===blocked.toLowerCase()){
-          denied(loopLog, name);
-          // break simulate: disable inputs
-          nextInput.disabled = true;
-          nextBtn.disabled   = true;
-          msg(loopLog, 'Loop stopped.', 'info');
-        } else {
-          welcome(loopLog, name);
-        }
-        nextInput.value='';
-      }
-
-      firstBtn.addEventListener('click', handleFirst);
-      firstInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter') handleFirst(); });
-
-      nextBtn.addEventListener('click', handleNext);
-      nextInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter') handleNext(); });
-
-      resetBtn.addEventListener('click', ()=>{
-        firstInput.value=''; nextInput.value='';
-        firstLog.innerHTML=''; loopLog.innerHTML='';
-        nextInput.disabled=false; nextBtn.disabled=false;
-        loopSec.style.display='none'; firstInput.focus();
-      });
-
-      stopBtn.addEventListener('click', ()=>{
-        nextInput.disabled=true; nextBtn.disabled=true;
-        msg(loopLog, 'Loop manually stopped.', 'info');
-      });
-
-      // autofocus for mobile with slight delay
-      setTimeout(()=> firstInput.focus(), 300);
-    })();
+      document.getElementById("nextName").value = "";
+    }
   </script>
+
 </body>
 </html>
