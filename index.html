@@ -1,191 +1,56 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Entry Checker</title>
-  <style>
-    :root {
-      --bg: #0f172a; --card: #111827; --muted: #64748b; --fg: #e5e7eb;
-      --primary: #6366f1; --ring: rgba(99,102,241,.35);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; min-height: 100vh; display: grid; place-items: center;
-      background: radial-gradient(1200px 800px at 80% -20%, rgba(99,102,241,.25), transparent),
-                  radial-gradient(1000px 600px at -10% 120%, rgba(34,197,94,.18), transparent),
-                  var(--bg);
-      color: var(--fg);
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif;
-      line-height: 1.5;
-    }
-    .card {
-      width: min(720px, 92vw);
-      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
-      border: 1px solid rgba(148,163,184,.15);
-      border-radius: 16px;
-      padding: 28px;
-      box-shadow: 0 20px 50px rgba(2,6,23,.35);
-      backdrop-filter: blur(6px);
-    }
-    header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-    .dot { width: 10px; height: 10px; border-radius: 999px; background: var(--primary); box-shadow: 0 0 18px var(--primary); }
-    h1 { font-size: 1.5rem; margin: 0; letter-spacing: .3px; }
-    p.sub { margin: 4px 0 18px; color: var(--muted); }
-    .row { display: grid; grid-template-columns: 1fr auto; gap: 12px; }
-    input[type="text"] {
-      width: 100%; padding: 14px 16px; border-radius: 12px;
-      border: 1px solid rgba(148,163,184,.25);
-      background: rgba(2,6,23,.45); color: var(--fg); outline: none; font-size: 1rem;
-      transition: border-color .2s, box-shadow .2s, transform .06s ease-in-out;
-    }
-    input[type="text"]:focus { border-color: var(--primary); box-shadow: 0 0 0 6px var(--ring); }
-    .btn {
-      padding: 12px 18px; border: 0; border-radius: 12px; font-weight: 600; cursor: pointer;
-      color: white; background: linear-gradient(135deg, #6366f1, #22c55e);
-      box-shadow: 0 10px 24px rgba(34,197,94,.25), 0 8px 18px rgba(99,102,241,.25);
-      transition: transform .08s ease, filter .2s ease, box-shadow .2s ease;
-    }
-    .btn:hover { filter: brightness(1.05); }
-    .btn:active { transform: translateY(1px) scale(.995); }
-    .btn.secondary { background: #334155; box-shadow: none; }
-    .btn.danger { background: #ef4444; }
-    .stack { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .log {
-      margin-top: 18px; padding: 16px; background: rgba(2,6,23,.4);
-      border: 1px solid rgba(148,163,184,.18);
-      border-radius: 12px; max-height: 260px; overflow: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .95rem;
-    }
-    .msg { padding: 10px 12px; border-radius: 10px; margin: 8px 0; display: flex; align-items: center; gap: 10px; }
-    .ok  { background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.35); }
-    .bad { background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.35); }
-    .info{ background: rgba(99,102,241,.12); border: 1px solid rgba(99,102,241,.35); }
-    .muted { color: var(--muted); font-size: .93rem; }
-    footer { margin-top: 16px; color: var(--muted); font-size: .9rem; display: flex; justify-content: space-between; align-items: center; }
-    code { background: rgba(148,163,184,.15); padding: 2px 6px; border-radius: 6px; }
-  </style>
+    <meta charset="UTF-8">
+    <title>Entry Checker</title>
 </head>
-<body>
-  <div class="card" role="region" aria-labelledby="title">
-    <header>
-      <span class="dot" aria-hidden="true"></span>
-      <h1 id="title">Entry Checker (Interactive)</h1>
-    </header>
-    <p class="sub">Type names below. All names are approved <strong>except</strong> the blocked one. The check is case-insensitive & ignores extra spaces.</p>
+<body style="font-family:Arial; background:#111; color:white; padding:20px;">
 
-    <!-- First name section -->
-    <div id="firstSection">
-      <label for="firstName" class="muted">Please Enter First Name</label>
-      <div class="row" style="margin-top:8px;">
-        <input id="firstName" type="text" placeholder="e.g., Faheem" autocomplete="off" />
-        <button id="firstBtn" class="btn">Submit</button>
-      </div>
-      <div id="firstLog" class="log" aria-live="polite"></div>
+    <h2>Please Enter First Name</h2>
+    <input id="firstInput" type="text" placeholder="Enter First Name">
+    <button onclick="firstSubmit()">Submit</button>
+
+    <div id="firstOutput" style="margin-top:20px;"></div>
+
+    <div id="loopSection" style="display:none; margin-top:40px;">
+        <h3>Please Enter Next Name:</h3>
+        <input id="nextInput" type="text" placeholder="Enter Name">
+        <button onclick="nextSubmit()">Check</button>
+
+        <div id="nextOutput" style="margin-top:20px;"></div>
     </div>
 
-    <!-- Next names section -->
-    <div id="loopSection" style="display:none; margin-top:14px;">
-      <label for="nextName" class="muted">Please Enter Next Name</label>
-      <div class="row" style="margin-top:8px;">
-        <input id="nextName" type="text" placeholder="Type another name" autocomplete="off" />
-        <button id="nextBtn" class="btn">Check</button>
-      </div>
-      <div class="stack" style="margin-top:10px;">
-        <button id="resetBtn" class="btn secondary" title="Clear everything & start over">Reset</button>
-        <button id="stopBtn" class="btn danger" title="Stop the loop & disable input">Stop</button>
-      </div>
-      <div id="loopLog" class="log" aria-live="polite"></div>
-    </div>
+    <script>
+        const pName = "Adham";
 
-    <footer>
-      <span>Blocked name: <code id="blockedName">Adham</code></span>
-      <span class="muted">Tip: Press <kbd>Enter</kbd> to submit.</span>
-    </footer>
-  </div>
+        function firstSubmit() {
+            const name1 = document.getElementById("firstInput").value;
+            let out = document.getElementById("firstOutput");
 
-  <script>
-    (function(){
-      const blocked = 'Adham'; // blocked name (case-insensitive)
-      const el = (id) => document.getElementById(id);
-      const firstInput = el('firstName');
-      const firstBtn   = el('firstBtn');
-      const firstLog   = el('firstLog');
-      const loopSec    = el('loopSection');
-      const nextInput  = el('nextName');
-      const nextBtn    = el('nextBtn');
-      const loopLog    = el('loopLog');
-      const resetBtn   = el('resetBtn');
-      const stopBtn    = el('stopBtn');
-      const blockedNameEl = el('blockedName');
-      blockedNameEl.textContent = blocked;
+            out.innerHTML = "Hii " + name1 + "!! Welcome<br>Entry Approved<br><br>";
 
-      function sanitize(s){ return (s || '').trim(); }
-      function msg(container, text, type){
-        const div = document.createElement('div');
-        div.className = `msg ${type}`;
-        div.textContent = text;
-        container.appendChild(div);
-        container.scrollTop = container.scrollHeight;
-      }
-      function welcome(container, name){
-        msg(container, `Hii ${name}!! Welcome`, 'ok');
-        msg(container, 'Entry Approved', 'ok');
-      }
-      function denied(container, name){
-        msg(container, `${name} is not allowed.`, 'bad');
-        msg(container, 'Entry Denied', 'bad');
-      }
-
-      function handleFirst(){
-        const name = sanitize(firstInput.value);
-        if(!name){
-          msg(firstLog, 'Please enter a name first.', 'info');
-          firstInput.focus(); return;
+            document.getElementById("loopSection").style.display = "block";
         }
-        if(name.toLowerCase() === blocked.toLowerCase()){
-          denied(firstLog, name);
-        } else {
-          welcome(firstLog, name);
+
+        function nextSubmit() {
+            const name = document.getElementById("nextInput").value;
+            let out = document.getElementById("nextOutput");
+
+            if (name.toLowerCase() === pName.toLowerCase()) {
+
+                // yahan sirf ek line safe ki hai
+                out.innerHTML += "Adham is chour.<br>";
+                out.innerHTML += "Entry Denied<br>";
+                
+                // Java ke break ki tarah input disable
+                document.getElementById("nextInput").disabled = true;
+            } 
+            else {
+                out.innerHTML += "Hii " + name + "!! Welcome<br>";
+                out.innerHTML += "Entry Approved<br><br>";
+            }
         }
-        loopSec.style.display = 'block';
-        nextInput.focus();
-      }
+    </script>
 
-      function handleNext(){
-        const name = sanitize(nextInput.value);
-        if(!name){ msg(loopLog, 'Please enter a name.', 'info'); nextInput.focus(); return; }
-        if(name.toLowerCase() === blocked.toLowerCase()){
-          denied(loopLog, name);
-          // simulate 'break' in UI by disabling inputs
-          nextInput.disabled = true;
-          nextBtn.disabled   = true;
-          msg(loopLog, 'Loop stopped.', 'info');
-        } else {
-          welcome(loopLog, name);
-        }
-        nextInput.value = '';
-      }
-
-      firstBtn.addEventListener('click', handleFirst);
-      firstInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') handleFirst(); });
-      nextBtn.addEventListener('click', handleNext);
-      nextInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') handleNext(); });
-
-      resetBtn.addEventListener('click', ()=>{
-        firstInput.value = ''; nextInput.value = '';
-        firstLog.innerHTML = ''; loopLog.innerHTML = '';
-        nextInput.disabled = false; nextBtn.disabled = false;
-        loopSec.style.display = 'none'; firstInput.focus();
-      });
-
-      stopBtn.addEventListener('click', ()=>{
-        nextInput.disabled = true; nextBtn.disabled = true;
-        msg(loopLog, 'Loop manually stopped.', 'info');
-      });
-
-      setTimeout(()=> firstInput.focus(), 100);
-    })();
-  </script>
 </body>
 </html>
