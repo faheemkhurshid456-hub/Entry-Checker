@@ -18,3 +18,143 @@
     .wrap{width:min(440px,94vw)}
 
     .card{
+      background:var(--panel);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:14px; padding:16px;
+      box-shadow:0 14px 38px rgba(0,0,0,.35);
+    }
+    h2{margin:8px 4px 12px;font-size:1.25rem;font-weight:700}
+    .hint{color:var(--muted);font-size:.95rem;margin:0 4px 12px}
+    .row{display:grid;grid-template-columns:1fr auto;gap:10px}
+    @media (max-width:460px){.row{grid-template-columns:1fr}}
+
+    input[type="text"]{
+      width:100%;padding:14px;border-radius:10px;outline:none;
+      border:1px solid rgba(255,255,255,.12);
+      background:#0f0f17;color:var(--ink);font-size:1rem;
+    }
+    input::placeholder{color:#666b}
+
+    button{
+      padding:12px 16px;border:0;border-radius:10px;font-weight:700;cursor:pointer;color:#fff;
+      background:var(--accent);
+    }
+    button:active{transform:translateY(1px)}
+
+    .results{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+    .chip{
+      background:#0f0f17;border:1px solid rgba(255,255,255,.12);color:var(--ink);
+      padding:8px 12px;border-radius:999px;font-size:.95rem;animation:pop .18s ease;
+    }
+    .chip.ok{border-color:#1f6d3a;background:#0d2917}
+    .chip.bad{border-color:#7a2a2a;background:#2b1212}
+
+    /* Animations */
+    .hidden{display:none}
+    .fadeInUp{animation:fadeInUp .35s ease forwards}
+    .fadeOutUp{animation:fadeOutUp .32s ease forwards}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeOutUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-10px)}}
+    @keyframes pop{from{transform:scale(.95);opacity:.4}to{transform:scale(1);opacity:1}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <!-- STEP 1: Only First Name shown on load -->
+    <section id="stepFirst" class="card fadeInUp">
+      <h2>First Name</h2>
+      <p class="hint">Enter your name to begin</p>
+      <div class="row">
+        <input id="firstName" type="text" placeholder="e.g., Faheem" autocomplete="off" />
+        <button id="firstBtn">Submit</button>
+      </div>
+      <div id="firstResults" class="results"></div>
+    </section>
+
+    <!-- STEP 2: Next Name appears only after Step 1 submit -->
+    <section id="stepNext" class="card hidden" style="margin-top:14px;">
+      <h2>Next Name</h2>
+      <p class="hint">Keep checking more names</p>
+      <div class="row">
+        <input id="nextName" type="text" placeholder="Type next name…" autocomplete="off" />
+        <button id="nextBtn">Check</button>
+      </div>
+      <div id="nextResults" class="results"></div>
+    </section>
+  </main>
+
+  <script>
+    // ===== Config =====
+    const BLOCKED = "Adham"; // case-insensitive
+    const TRAITS = [
+      "cute","helpful","beautiful","smart","kind","funny","brave","creative",
+      "loyal","honest","caring","generous","humble","positive","energetic",
+      "confident","patient","talented","focused","friendly"
+    ];
+
+    // ===== Helpers =====
+    const $ = (id)=>document.getElementById(id);
+    const firstSec = $('stepFirst'), nextSec = $('stepNext');
+    const firstInput=$('firstName'), firstBtn=$('firstBtn'), firstResults=$('firstResults');
+    const nextInput=$('nextName'), nextBtn=$('nextBtn'), nextResults=$('nextResults');
+
+    const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+    const isAdham = name => (name||'').trim().toLowerCase() === BLOCKED.toLowerCase();
+
+    function addChip(container, text, bad=false){
+      const el = document.createElement('span');
+      el.className = 'chip ' + (bad?'bad':'ok');
+      el.textContent = text;
+      container.appendChild(el);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    // ===== Step 1 =====
+    function handleFirst(){
+      const name = (firstInput.value||'').trim();
+      if(!name){ addChip(firstResults, 'Please enter a name', true); return; }
+
+      if(isAdham(name)){
+        addChip(firstResults, `${name}: chour`, true);
+      }else{
+        addChip(firstResults, `${name}: ${pick(TRAITS)}`, false);
+      }
+
+      // Transition to Step 2 after a short beat
+      firstSec.classList.remove('fadeInUp');
+      firstSec.classList.add('fadeOutUp');
+      setTimeout(()=>{
+        firstSec.classList.add('hidden');
+        nextSec.classList.remove('hidden');
+        nextSec.classList.add('fadeInUp');
+        nextInput.focus();
+      }, 400);
+    }
+
+    // ===== Step 2 (loop) =====
+    function handleNext(){
+      const name = (nextInput.value||'').trim();
+      if(!name){ addChip(nextResults, 'Please enter a name', true); return; }
+
+      if(isAdham(name)){
+        addChip(nextResults, `${name}: chour`, true);
+      }else{
+        addChip(nextResults, `${name}: ${pick(TRAITS)}`, false);
+      }
+
+      nextInput.value='';
+      nextInput.focus();
+    }
+
+    // Bindings
+    firstBtn.addEventListener('click', handleFirst);
+    firstInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter') handleFirst(); });
+
+    nextBtn.addEventListener('click', handleNext);
+    nextInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter') handleNext(); });
+
+    // Autofocus
+    setTimeout(()=> firstInput.focus(), 250);
+  </script>
+</body>
+</html>
