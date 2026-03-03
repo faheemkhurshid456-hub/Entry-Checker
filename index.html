@@ -3,137 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Entry Checker</title>
-
+  <title>Personality Check</title>
   <style>
-    body {
-      margin: 0;
-      background: #1e1e2f;
-      font-family: Arial, sans-serif;
-      color: white;
-      padding: 20px;
+    :root{
+      --bg:#12121a; --panel:#1c1c28; --ink:#eaeaea; --muted:#a1a1b2;
+      --ok:#16a34a; --bad:#ef4444; --accent:#6366f1;
     }
-
-    .box {
-      max-width: 400px;
-      margin: auto;
-      background: #2b2b3c;
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+    *{box-sizing:border-box} html,body{height:100%}
+    body{
+      margin:0; background:var(--bg); color:var(--ink);
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,'Noto Sans',sans-serif;
+      display:flex; align-items:center; justify-content:center; padding:20px;
     }
+    .wrap{width:min(440px,94vw)}
 
-    h2 {
-      margin-top: 0;
-      text-align: center;
-    }
-
-    input {
-      width: 100%;
-      padding: 14px;
-      margin-top: 10px;
-      border-radius: 8px;
-      border: none;
-      outline: none;
-      background: #3a3a4f;
-      color: white;
-      font-size: 16px;
-    }
-
-    button {
-      width: 100%;
-      padding: 14px;
-      margin-top: 12px;
-      background: #4f46e5;
-      border: none;
-      border-radius: 8px;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    button:active { transform: scale(0.98); }
-
-    .log {
-      margin-top: 18px;
-      background: #202030;
-      padding: 12px;
-      border-radius: 10px;
-      min-height: 60px;
-      font-size: 15px;
-    }
-
-    .msg {
-      padding: 10px;
-      margin: 8px 0;
-      border-radius: 8px;
-    }
-
-    .ok  { background: #144d27; }
-    .bad { background: #5c1e1e; }
-  </style>
-</head>
-<body>
-
-  <div class="box">
-    <h2>Entry Check</h2>
-
-    <!-- First Name -->
-    <label>First Name</label>
-    <input id="firstName" type="text" placeholder="Enter name..." />
-    <button onclick="submitFirst()">Submit</button>
-
-    <div id="firstLog" class="log"></div>
-
-    <!-- Loop Section -->
-    <div id="loopBox" style="display:none; margin-top:25px;">
-      <label>Next Name</label>
-      <input id="nextName" type="text" placeholder="Enter next name..." />
-      <button onclick="submitNext()">Check</button>
-
-      <div id="loopLog" class="log"></div>
-    </div>
-  </div>
-
-  <script>
-    const blocked = "Adham";
-
-    function msg(box, text, type) {
-      box.innerHTML += `<div class='msg ${type}'>${text}</div>`;
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function submitFirst() {
-      const name = document.getElementById("firstName").value.trim();
-      const out = document.getElementById("firstLog");
-
-      out.innerHTML = "";
-      msg(out, "Hii " + name + "!! Welcome", "ok");
-      msg(out, "Entry Approved", "ok");
-
-      document.getElementById("loopBox").style.display = "block";
-    }
-
-    function submitNext() {
-      const name = document.getElementById("nextName").value.trim();
-      const out = document.getElementById("loopLog");
-
-      if (name.toLowerCase() === blocked.toLowerCase()) {
-        msg(out, name + " is chour.", "bad");
-        msg(out, "Entry Denied", "bad");
-
-        // stop like break
-        document.getElementById("nextName").disabled = true;
-        return;
-      }
-
-      msg(out, "Hii " + name + "!! Welcome", "ok");
-      msg(out, "Entry Approved", "ok");
-
-      document.getElementById("nextName").value = "";
-    }
-  </script>
-
-</body>
-</html>
+    .card{
